@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-26T06:26:27.287560+00:00",
+  "timestamp": "2026-11-29T05:06:32.440028+00:00",
   "repo": "lamps-wg/csr-attestation",
   "labels": [
     {
@@ -15564,7 +15564,7 @@
       "labels": [],
       "body": "",
       "createdAt": "2026-11-25T23:00:23Z",
-      "updatedAt": "2026-11-25T23:20:56Z",
+      "updatedAt": "2026-11-26T07:22:53Z",
       "baseRepository": "lamps-wg/csr-attestation",
       "baseRefName": "main",
       "baseRefOid": "351a138daebd9416e4ef494ba94749dc67db3140",
@@ -15586,7 +15586,28 @@
           "updatedAt": "2026-11-25T23:20:56Z"
         }
       ],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOJ3IIN88AAAABacyzkg",
+          "commit": {
+            "abbreviatedOid": "37e63b6"
+          },
+          "author": "hannestschofenig",
+          "authorAssociation": "COLLABORATOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-11-26T07:22:52Z",
+          "updatedAt": "2026-11-26T07:22:52Z",
+          "comments": [
+            {
+              "originalPosition": 63,
+              "body": "I do not understand what this section is really saying. ",
+              "createdAt": "2026-11-26T07:22:52Z",
+              "updatedAt": "2026-11-26T07:22:52Z"
+            }
+          ]
+        }
+      ]
     },
     {
       "number": 264,

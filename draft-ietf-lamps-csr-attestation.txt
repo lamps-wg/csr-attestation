@@ -5,13 +5,13 @@
 Network Working Group                                       M. Ounsworth
 Internet-Draft                                            Cryptic Forest
 Intended status: Standards Track                           H. Tschofenig
-Expires: 29 May 2027                                             Siemens
+Expires: 10 June 2027                                            Siemens
                                                              H. Birkholz
                                                           Fraunhofer SIT
                                                               M. Wiseman
                                                              Independent
                                                                 N. Smith
-                                                        25 November 2026
+                                                         7 December 2026
 
 
       Use of Remote Attestation with Certificate Signing Requests
@@ -63,7 +63,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 29 May 2027.
+   This Internet-Draft will expire on 10 June 2027.
 
 Copyright Notice
 
@@ -614,13 +614,13 @@ Table of Contents
    attacker can exploit these costs to cause resource exhaustion, even
    with a syntactically valid bundle.
 
-   Implementations SHOULD expose configurable limits on the total bundle
+   Implementations should expose configurable limits on the total bundle
    size, the number, type and size of attestation statements and
    certificates, parsing depth, and the computational effort spent
-   processing a request.  These limits SHOULD also bound certification
+   processing a request.  These limits should also bound certification
    path building, as well as the number, duration, and concurrency of
-   external requests.  Implementations SHOULD enforce limits as early as
-   practicable.  When a limit is exceeded, implementations SHOULD stop
+   external requests.  Implementations should enforce limits as early as
+   practicable.  When a limit is exceeded, implementations should stop
    the affected processing and release resources allocated to it.  An
    attestation statement whose verification has not completed
    successfully MUST NOT be treated as successfully verified.
@@ -695,8 +695,9 @@ Table of Contents
    statements into the published certificate as this can over-disclose
    sensitive details of the attester to the public.  CAs that choose to
    republish attestation statements or claims contained in them in
-   certificates SHOULD review the contents and omit sensitive or
-   identifying information.
+   certificates should be guided by certificate policies that list
+   explicitly which claims are safe to publish, and omit any other
+   information under the assumption that it is sensitive or identifying.
 
    Further discussion of remote attestation privacy risks and
    mitigations is provided in Section 11 of [RFC9334].  Operators should
@@ -831,9 +832,9 @@ Appendix A.  Examples
 
 Appendix B.  ASN.1 Module
 
-   CSR-ATTESTATION-2025
+   CSR-ATTESTATION-2026
      { iso(1) identified-organization(3) dod(6) internet(1) security(5)
-     mechanisms(5) pkix(7) id-mod(0) id-mod-pkix-attest-2025(TBDMOD) }
+     mechanisms(5) pkix(7) id-mod(0) id-mod-pkix-attest-2026(TBDMOD) }
 
    DEFINITIONS IMPLICIT TAGS ::= BEGIN
 

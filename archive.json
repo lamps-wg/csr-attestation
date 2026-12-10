@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-29T05:06:32.440028+00:00",
+  "timestamp": "2026-12-10T12:34:27.079894+00:00",
   "repo": "lamps-wg/csr-attestation",
   "labels": [
     {
@@ -15634,6 +15634,32 @@
       "mergeCommit": {
         "oid": "aaa5d3a66e1ee718bc42ef7d7df25ffbd501f136"
       },
+      "comments": [],
+      "reviews": []
+    },
+    {
+      "number": 265,
+      "id": "PR_kwDOJ3IIN88AAAABVIFySQ",
+      "title": "Replace Attestation Information with Attestation Statements",
+      "url": "https://github.com/lamps-wg/csr-attestation/pull/265",
+      "state": "OPEN",
+      "author": "hannestschofenig",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "... a minor change.",
+      "createdAt": "2026-12-08T12:40:42Z",
+      "updatedAt": "2026-12-08T12:40:42Z",
+      "baseRepository": "lamps-wg/csr-attestation",
+      "baseRefName": "main",
+      "baseRefOid": "2d561ae6a153d99d15722cf90ca3bfdbb017ba2d",
+      "headRepository": "lamps-wg/csr-attestation",
+      "headRefName": "hannestschofenig-patch-3",
+      "headRefOid": "33b21fab34f978d55d674ce28e38e803c1e6f55d",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
       "comments": [],
       "reviews": []
     }

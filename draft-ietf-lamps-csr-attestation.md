@@ -196,7 +196,7 @@ AttestationStatement ::= SEQUENCE {
 
 In some cases, a CA may require CSRs to include a variety of claims, which may require the cooperation of more than one Attester.
 Similarly, a CA/RA may outsource verification of claims from different Attesters to a single Verifier.
-The `AttestationBundle` structure, {{code-AttestationBundle}}, facilitates the representation of one or more `AttestationStatement` structures along with an OPTIONAL collection of certificates that may be useful for certification path building and validation to verify each `AttestationStatement`.`AttestationBundle` is the structure included in a PKCS#10 `Attribute` or a CRMF `SingleAttribute` element of a `Controls` structure. 
+The `AttestationBundle` structure, {{code-AttestationBundle}}, facilitates the representation of one or more `AttestationStatement` structures along with an OPTIONAL collection of certificates that may be useful for certification path building and validation to verify each `AttestationStatement`.`AttestationBundle` is the structure included in a PKCS#10 `Attribute` or a CRMF `SingleAttribute` element of a `Controls` structure.
 
 ~~~asn1
 AttestationBundle ::= SEQUENCE {
@@ -286,7 +286,7 @@ A CertRequest.Controls `SingleAttribute` element supplies information for proces
 
 Multiple different types of `AttestationStatement`(s) may be included within a single top-level `AttestationBundle`.  Note that this document does not require the `AttestationBundle.attestations` field to contain only one `AttestationStatement` of a given type.  For example, multiple `AttestationStatement`s carrying a Conceptual Message Wrapper (CMW) as defined in {{sec-cmw}} may be included.
 
-A `CertRequest.controls` sequence MUST contain no more than one `SingleAttribute` element of type `id-aa-attestation`. 
+A `CertRequest.controls` sequence MUST contain no more than one `SingleAttribute` element of type `id-aa-attestation`.
 
 PKCS#10 uses the legacy structures `Attributes` and `Attribute` rather than the later-defined `SingleAttribute` and `AttributeSet` structures - all of which are defined against the ATTRIBUTE ASN.1 CLASS.  The ATTRIBUTE CLASS has a `COUNTS MAX n` clause which can be used to limit the copies of ATTRIBUTE related structures.  For the purposes of this document the `COUNTS MAX 1` clause in the `attr-attestation` is taken to mean the following:
 
@@ -338,7 +338,7 @@ The remainder of this section identifies security considerations that apply when
 
 Key attestation is one use case for the structures defined in this document. It enables a CA/RA to obtain assurance about the attributes for the key pair for which a certificate is requested, including the generation, protection, permitted use, or extractability of its private key. Platform attestation may provide additional claims about the environment in which the key pair is generated, stored, or used. To provide assurance about the requested key pair, the relevant claims must be bound to the CSR's public key in a cryptographically verifiable manner, and appraisal must establish that they support the claimed properties of that key pair. Including a requester-supplied public key or its hash in a signed platform attestation does not, by itself, demonstrate that the corresponding private key was generated or is protected in the attested environment.
 
-When a CA/RA relies on attestation statements to establish a property of the CSR's public key or the corresponding private key as a condition of issuing a certificate, it MUST ensure that this binding has been validated. 
+When a CA/RA relies on attestation statements to establish a property of the CSR's public key or the corresponding private key as a condition of issuing a certificate, it MUST ensure that this binding has been validated.
 
 When an attestation is used to establish such a key property, validation includes establishing that the claims refer to the requested key pair and support the properties on which the CA/RA relies.  For the code-signing use case described in {{intro}}, the CA/RA therefore needs assurance that the claims of HSM generation and protection apply to the key pair for which the certificate is requested.
 

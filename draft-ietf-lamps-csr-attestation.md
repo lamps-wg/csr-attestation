@@ -117,7 +117,6 @@ informative:
 Certification Authorities (CAs) issuing certificates to Public Key Infrastructure (PKI) end entities may require a certificate signing request (CSR) to include additional verifiable information to confirm policy compliance. For example, a CA may require an end entity to demonstrate that the private key corresponding to a CSR's public key is secured by a hardware security module (HSM), is not exportable, etc. The process of generating, transmitting, and verifying  additional information required by the CA is called remote attestation. While various
  aspects of remote attestation have been standardized, a variety of proprietary mechanisms are in use, particularly regarding protection of private keys.
 
-
 This specification defines ASN.1 structures which may carry attestation data for PKCS#10 and Certificate
 Request Message Format (CRMF) messages. Both standardized and proprietary attestation formats are supported by this specification.
 
@@ -127,7 +126,7 @@ Request Message Format (CRMF) messages. Both standardized and proprietary attest
 
 Certification Authorities or Registration Authorities (CA/RAs) issuing certificates to PKI end entities may require that a certificate signing request (CSR) include verifiable attestations. These attestations can contain claims regarding the platform used by the end entity to generate the key pair for which a certificate is sought. These claims can also include attributes of the key pair with respect to its protection, use, and extractability. A prominent example of the need for remote attestation in certificate enrollment is the Code-Signing Baseline Requirements (CSBR) document maintained by the CA/Browser Forum [CSBR]. Section 6.2.7.4.2 of [CSBR] requires CAs to "ensure that the Subscriber's Private Key is generated, stored, and used in a suitable Hardware Crypto Module", and lists among the acceptable methods of verification that the Subscriber "counter-signs certificate requests that can be verified by using a manufacturer's certificate, commonly known as key attestation". This requirement is a natural fit to enforce via remote attestation.
 
-This specification defines a PKCS#10 attribute [RFC2986] and a Certificate Request Message Format (CRMF) control [RFC4211] that allow for conveyance of verifiable attestations in Certificate Signing Requests (CSRs). Given several standard and proprietary remote attestation technologies are in use, this specification is intended to be as technology-agnostic as is feasible with respect to implemented and future remote attestation technologies. This aligns with the fact that a CA may wish to provide support for a variety of types of devices but cannot dictate what format a device uses to represent attestations.  However, if a certificate requester does not include the number and types of attestations required by the CA, it is unlikely the requester will receive the requested certificate.
+This specification defines a PKCS#10 ATTRIBUTE [RFC2986] which can be used in a PKCS#10 Attribute type or a Certificate Request Message Format (CRMF) [RFC4211]/[RFC5912] SingleAttribute structure. These allow for conveyance of verifiable attestations in Certificate Signing Requests (CSRs). Given several standard and proprietary remote attestation technologies are in use, this specification is intended to be as technology-agnostic as is feasible with respect to implemented and future remote attestation technologies. This aligns with the fact that a CA may wish to provide support for a variety of types of devices but cannot dictate what format a device uses to represent attestations.  However, if a certificate requester does not include the number and types of attestations required by the CA, it is unlikely the requester will receive the requested certificate.
 
 While CSRs are defined using Abstract Syntax Notation One (ASN.1), attestations may be defined using any data description language, e.g., ASN.1 or Concise Data Description Language (CDDL), and represented using any type of encoding, including Distinguished Encoding Rules (DER), Concise Binary Object Representation (CBOR), JavaScript Object Notation (JSON). The requirements for carrying attestation formats not defined using ASN.1 are specified in {{sec-attestation-bundle}}.
 
@@ -157,7 +156,7 @@ This specification uses CA/RA to refer to an {{RFC9334}} Relying Party, which ma
 
 In this document, "Certificate Signing Request (CSR)" is an umbrella term
 that refers to either a PKCS#10 Certification Request {{RFC2986}} or a
-CRMF certificate request message {{RFC4211}}.
+CRMF certificate request message {{RFC4211}}.  Where ASN.1 related to CRMF is specified, the document uses the ASN.1 2002 or later {{X680}}/{{X681}}/{{X682}} syntax for the CRMF structures from {{RFC5912}}.
 
 The term "hardware security module (HSM)" is used generically to refer to the
 combination of hardware and software designed to protect keys from unauthorized
@@ -169,7 +168,7 @@ Unless explicitly qualified, "Attester", "Endorser", "Verifier", and "Relying Pa
 # Conveying Attestations in CSRs {#sec-attestationAttr}
 
 The focus of this specification is the conveyance of attestations to a CA/RA as part of a CSR.
-The following subsections define formats to support this conveyance, an optional mechanism to limit support to specific attestation types at the ASN.1 level, and bindings to the PKCS#10 attribute and CRMF control mechanisms used in certificate management protocols.
+The following subsections define formats to support this conveyance, an optional mechanism to limit support to specific attestation types at the ASN.1 level, and bindings to the PKCS#10 `Attribute` and CRMF `Controls` mechanisms used in certificate management protocols.
 
 The ASN.1 notation, information object classes, and constraint notation used in this section and in {{sec-asn1-module}} are specified in {{X680}}, {{X681}}, and {{X682}}, respectively.
 For additional background on information object classes and constraints used in ASN.1 modules, see Sections 2.1.3 and 2.2 of {{RFC6025}}.
@@ -197,7 +196,7 @@ AttestationStatement ::= SEQUENCE {
 
 In some cases, a CA may require CSRs to include a variety of claims, which may require the cooperation of more than one Attester.
 Similarly, a CA/RA may outsource verification of claims from different Attesters to a single Verifier.
-The `AttestationBundle` structure, {{code-AttestationBundle}}, facilitates the representation of one or more `AttestationStatement` structures along with an OPTIONAL collection of certificates that may be useful for certification path building and validation to verify each `AttestationStatement`. `AttestationBundle` is the structure included in a PKCS#10 attribute or CRMF control.
+The `AttestationBundle` structure, {{code-AttestationBundle}}, facilitates the representation of one or more `AttestationStatement` structures along with an OPTIONAL collection of certificates that may be useful for certification path building and validation to verify each `AttestationStatement`.`AttestationBundle` is the structure included in a PKCS#10 `Attribute` or a CRMF `SingleAttribute` element of a `Controls` structure.
 
 ~~~asn1
 AttestationBundle ::= SEQUENCE {
@@ -211,7 +210,7 @@ A CA/RA's issuance policy may place additional requirements on the contents of t
 
 The `CertificateChoices` structure defined in {{RFC6268}}, and reproduced in ASN.1 in {{code-certificate-choices}} along with `OtherCertificateFormat`, allows for carrying certificates in the default X.509 {{RFC5280}} format or in other certificate formats. Within an `AttestationBundle`, a `CertificateChoices` value MUST use only the `certificate` or `other` alternative; the `extendedCertificate`, `v1AttrCert`, and `v2AttrCert` alternatives MUST NOT be used. {{RFC6268}} marks `extendedCertificate` and `v1AttrCert` as obsolete. Although `v2AttrCert` is not obsolete, it is excluded here because an attribute certificate does not contain a subject public key that can be used to validate an `AttestationStatement`.
 
-`OTHER-CERT-FMT` is an ASN.1 information object class. The `&id` field identifies a certificate format by its OBJECT IDENTIFIER, and the corresponding `&Type` field specifies the ASN.1 type used to carry that format. For a non-ASN.1 certificate format, an `OTHER-CERT-FMT` information object MUST specify `OCTET STRING` as its `&Type`; `otherCertFormat` then carries the format's `&id`, and `otherCert` carries the encoded certificate in that OCTET STRING. `LimitedCertChoices` applies an ASN.1 constraint that limits the available alternatives to `certificate` and `other`.
+`OTHER-CERT-FMT` is a TYPE-IDENTIFIER-like ASN.1 information object class. The `&id` field identifies a certificate format by its OBJECT IDENTIFIER, and the corresponding `&Type` field specifies the ASN.1 type used to carry that format. For a non-ASN.1 certificate format, an `OTHER-CERT-FMT` information object MUST specify `OCTET STRING` as its `&Type`; `otherCertFormat` then carries the format's `&id`, and `otherCert` carries the encoded certificate in that OCTET STRING. `LimitedCertChoices` applies an ASN.1 constraint that limits the available alternatives to `certificate` and `other`.
 
 ~~~asn1
    CertificateChoices ::= CHOICE {
@@ -265,7 +264,7 @@ These options apply to individual statements in an otherwise well-formed `Attest
 
 ## PKCS#10 Attribute and CRMF Control
 
-The ASN.1 `ATTRIBUTE` information object class is defined in {{RFC5912}}. Both the PKCS#10 attribute and the CRMF control defined here use this class and are identified by `id-aa-attestation`.
+The ASN.1 `ATTRIBUTE` information object class is defined in {{RFC5912}}. Both the PKCS#10 `Attribute` and the CRMF `SingleAttribute` use this class.  Instances of these structures which contain an `AttestationBundle` are identified by `id-aa-attestation`.
 The `id-aa` object identifier is defined in the `SecureMimeMessageV3dot1-2009` module in {{Section 5 of RFC5911}}.
 
 ~~~asn1
@@ -277,22 +276,22 @@ attr-attestation ATTRIBUTE ::= {
   IDENTIFIED BY id-aa-attestation
 }
 ~~~
-{: #code-attribute-control title="Definition of the attestation attribute and control"}
+{: #code-attribute-control title="Definition of the attestation ATTRIBUTE"}
 
 For PKCS#10, `attr-attestation` MUST be carried in the `attributes` field of `CertificationRequestInfo` as defined in {{RFC2986}}.
 
-For CRMF, `attr-attestation` MUST be carried in the `controls` field of `CertRequest`, that is, `CertReqMsg.certReq.controls`, as defined in {{Section 6 of RFC4211}}. Each control is an `AttributeTypeAndValue`: its `type` is `id-aa-attestation` and its `value` is a single `AttestationBundle` encoded directly as an ASN.1 value. In the updated CRMF ASN.1 module in {{Section 10 of RFC5912}}, this corresponds to a `SingleAttribute` with `attr-attestation` included in `RegControlSet`.
+For CRMF, `attr-attestation` MUST be carried in the `controls` field of `CertRequest`, that is, `CertReqMsg.certReq.controls`, as defined in {{Section 6 of RFC4211}}. However, see {{RFC5912}} for the updated syntax for `CertReqMsg`.  Each element of the `controls` field is a `SingleAttribute`: its `type` is `id-aa-attestation` and its `value` is a single `AttestationBundle` encoded directly as an ASN.1 value. Per the ASN.1 definition for the `Controls` type, all `ATTRIBUTE`s MUST be selected only from `RegControlSet`.
 
-The control supplies information for processing the certificate request; it does not request inclusion of that information in the issued certificate. This specification does not define an X.509 certificate extension for `id-aa-attestation`. In CRMF, `id-aa-attestation` MUST NOT be carried in `CertTemplate.extensions` or `CertReqMsg.regInfo`. See {{sec-privacy}} for the privacy implications of publishing attestation information in certificates.
+A CertRequest.Controls `SingleAttribute` element supplies information for processing the certificate request; it does not request inclusion of that information in the issued certificate. This specification does not define an X.509 certificate extension for `id-aa-attestation`. In CRMF, `id-aa-attestation` MUST NOT be carried in `CertTemplate.extensions` or `CertReqMsg.regInfo`. See {{sec-privacy}} for the privacy implications of publishing attestation information in certificates.
 
 Multiple different types of `AttestationStatement`(s) may be included within a single top-level `AttestationBundle`.  Note that this document does not require the `AttestationBundle.attestations` field to contain only one `AttestationStatement` of a given type.  For example, multiple `AttestationStatement`s carrying a Conceptual Message Wrapper (CMW) as defined in {{sec-cmw}} may be included.
 
-A `CertRequest.controls` sequence MUST contain no more than one control of type `id-aa-attestation`. The value of that control MUST contain exactly one `AttestationBundle`. Multiple attestation statements are carried within that bundle.
+A `CertRequest.controls` sequence MUST contain no more than one `SingleAttribute` element of type `id-aa-attestation`.
 
 PKCS#10 uses the legacy structures `Attributes` and `Attribute` rather than the later-defined `SingleAttribute` and `AttributeSet` structures - all of which are defined against the ATTRIBUTE ASN.1 CLASS.  The ATTRIBUTE CLASS has a `COUNTS MAX n` clause which can be used to limit the copies of ATTRIBUTE related structures.  For the purposes of this document the `COUNTS MAX 1` clause in the `attr-attestation` is taken to mean the following:
 
-* An Attributes structure carried within a PKCS#10 CSR MUST contain no more than one Attribute of type `id-aa-attestation`.
-* An Attribute of type `id-aa-attestation` MUST contain exactly one copy of an `AttestationBundle`.
+* An `Attributes` structure carried within a PKCS#10 CSR MUST contain no more than one `Attribute` of type `id-aa-attestation`.
+* An `Attribute` of type `id-aa-attestation` MUST contain exactly one copy of an `AttestationBundle`.
 
 When multiple Verifiers support the same attestation-format OID, ambiguity can arise in routing attestations to the appropriate Verifier. The attestation-format specification is responsible for defining how this ambiguity is resolved, particularly for opaque (wrapper) formats. Possible approaches include defining separate OIDs for different Verifier or verification types, even when they share a format structure, or defining a wrapper with a hint that assists Verifier selection. This document does not specify a Verifier selection mechanism.
 
@@ -326,9 +325,9 @@ The numeric value is unchanged. The updated entry is:
 # Security Considerations {#sec-considerations}
 
 This document defines a structure to convey
-attestations as additional information in CSRs, as well as an attribute to convey that structure in the
-Certification Request message defined in {{RFC2986}} and a control to convey that structure in the
-Certificate Request Message Format defined in {{RFC4211}}.
+attestations as additional information in CSRs, as well as an `Attribute` to convey that structure in the
+Certification Request message defined in {{RFC2986}} and a `SingleAttribute` to convey that structure in the
+Certificate Request Message Format defined in {{RFC4211}}/{{RFC5912}}.
 The CA/RA that receives the CSR may choose to verify the attestation(s) to determine if an issuance policy is met, or which of a suite of policies is satisfied. The CA/RA is also free to discard the additional information without processing.
 
 A CA which accepts or requires attestation(s) should document its requirements with its Certification Practice Statement(s) {{RFC3647}} or the CA's equivalent documents.
@@ -337,18 +336,18 @@ The remainder of this section identifies security considerations that apply when
 
 ## Binding Attestations to the CSR's Public Key
 
-Key attestation is one use case for the structures defined in this document. It enables a CA/RA to obtain assurance about the key pair for which a certificate is requested, including the generation, protection, permitted use, or extractability of its private key. Platform attestation may provide additional claims about the environment in which the key pair is generated, stored, or used. To provide assurance about the requested key pair, the relevant claims must be bound to the CSR's public key in a cryptographically verifiable manner, and appraisal must establish that they support the claimed properties of that key pair. Including a requester-supplied public key or its hash in a signed platform attestation does not, by itself, demonstrate that the corresponding private key was generated or is protected in the attested environment.
+Key attestation is one use case for the structures defined in this document. It enables a CA/RA to obtain assurance about the attributes for the key pair for which a certificate is requested, including the generation, protection, permitted use, or extractability of its private key. Platform attestation may provide additional claims about the environment in which the key pair is generated, stored, or used. To provide assurance about the requested key pair, the relevant claims must be bound to the CSR's public key in a cryptographically verifiable manner, and appraisal must establish that they support the claimed properties of that key pair. Including a requester-supplied public key or its hash in a signed platform attestation does not, by itself, demonstrate that the corresponding private key was generated or is protected in the attested environment.
 
-Regardless of the topological model, when a CA/RA relies on attestation statements to establish a property of the CSR's public key or the corresponding private key, it MUST ensure that this binding has been validated. The CA/RA may rely on a trusted Verifier to perform this validation but remains responsible for ensuring that it has been performed. The binding may identify the public key directly or through a cryptographically verifiable reference, as defined by the applicable attestation format.
+When a CA/RA relies on attestation statements to establish a property of the CSR's public key or the corresponding private key as a condition of issuing a certificate, it MUST ensure that this binding has been validated.
 
-When Evidence is used to establish such a key property, validation includes establishing that the claims refer to the requested key pair and support the properties on which the CA/RA relies. This appraisal may be performed by a CA/RA acting as a Verifier or by an external trusted Verifier. When Attestation Results are used for this purpose, the CA/RA MUST authenticate the results and establish that they apply to the CSR's public key and confirm the required properties based on a binding validated by the trusted Verifier. These requirements apply whether Evidence or Attestation Results are carried in the CSR or obtained during its processing. For the code-signing use case described in {{intro}}, the CA/RA therefore needs assurance that the claims of HSM generation and protection apply to the key pair for which the certificate is requested.
+When an attestation is used to establish such a key property, validation includes establishing that the claims refer to the requested key pair and support the properties on which the CA/RA relies.  For the code-signing use case described in {{intro}}, the CA/RA therefore needs assurance that the claims of HSM generation and protection apply to the key pair for which the certificate is requested.
 
 If no validated binding is available, the CA/RA MUST NOT treat attestation statements as establishing properties of the CSR's public key or the corresponding private key. The CA/RA's issuance policy determines whether to reject the CSR, obtain additional evidence, or issue a certificate based on other acceptable information. The absence of a validated binding does not, by itself, require rejection under this specification. However, an issuance policy that requires attested properties of the requested key cannot be satisfied by attestation statements that lack such validated binding.
 
 Multiple attestation statements from multiple sources, as envisioned in {{RFC9334}}, can introduce additional complications, as shown in the following example.
 
 For example, a CA may have an issuance policy that requires key generation in an HSM on a company-owned platform in a known good state.
-The CSR might contain three AttestationStatements originated by three different Attesters:
+The CSR might contain three `AttestationStatements` originated by three different Attesters:
 
 1. that a key pair was generated in an HSM;
 2. that a particular platform is company-owned; and
@@ -356,9 +355,9 @@ The CSR might contain three AttestationStatements originated by three different 
 
 While each of these attestations may be independently correct, the CA/RA is responsible for confirming the attestations apply in concert to the public key in the CSR. That is, the CA/RA must analyze the attestations to ensure that:
 
-1. the attestation of HSM generation by AttestationStatement 1 applies to the public key in the CSR;
-2. the attestation of company ownership by AttestationStatement 2 applies to the platform that contains the HSM; and
-3. the attestation that a platform was in a known good state by AttestationStatement 3 applies to the platform that contains the HSM.
+1. the attestation of HSM generation by `AttestationStatement` 1 applies to the public key in the CSR;
+2. the attestation of company ownership by `AttestationStatement` 2 applies to the platform that contains the HSM; and
+3. the attestation that a platform was in a known good state by `AttestationStatement` 3 applies to the platform that contains the HSM.
 
 ## Freshness
 
@@ -417,6 +416,16 @@ information object in its `AttestationStatementSet`:
 
 ~~~asn1
 -- id-pe-cmw and CMW are imported from CMWExtn [RFC9999]
+-- CMW ::= CHOICE {
+--  json UTF8String,
+--  cbor OCTET STRING
+--  }
+--
+-- id-pe-cmw  OBJECT IDENTIFIER  ::=
+--   { iso(1) identified-organization(3) dod(6) internet(1)
+--     security(5) mechanisms(5) pkix(7) id-pe(1) 35 }
+--
+
 attest-cmw ATTESTATION-STATEMENT ::= { CMW IDENTIFIED BY id-pe-cmw }
 ~~~
 {: #code-cmw-statement title="Example ASN.1 Definition of a CMW Attestation Statement"}

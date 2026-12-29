@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-27T03:54:31.450634+00:00",
+  "timestamp": "2026-12-29T05:38:08.227156+00:00",
   "repo": "lamps-wg/csr-attestation",
   "labels": [
     {
@@ -2935,6 +2935,22 @@
       "body": "https://mailarchive.ietf.org/arch/msg/spasm/0oZC8BYMaJBWt1Zi5IBwQICafWc/",
       "createdAt": "2026-11-18T23:28:13Z",
       "updatedAt": "2026-11-18T23:28:13Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 267,
+      "id": "I_kwDOJ3IIN88AAAABtP1pmw",
+      "title": "draft-35: IANA module registration still says id-mod-pkix-attest-2025",
+      "url": "https://github.com/lamps-wg/csr-attestation/issues/267",
+      "state": "OPEN",
+      "author": "b7n0de",
+      "authorAssociation": "NONE",
+      "assignees": [],
+      "labels": [],
+      "body": "Thank you for draft-ietf-lamps-csr-attestation-35. One small point in the IANA section, before IANA registers it.\n\n### 5.1, Module Registration\n\n- **Module identifier.** The registration still says `Description: id-mod-pkix-attest-2025`, while the module identifier of `CSR-ATTESTATION-2026` in Appendix B now uses `id-mod-pkix-attest-2026(TBDMOD)`. In -34 both places said 2025. If 2026 is intended, I suggest: Old `Description: id-mod-pkix-attest-2025`, new `Description: id-mod-pkix-attest-2026`. If the registry entry should keep 2025, the name in the module identifier would need to change back instead.\n\nAssisted by little helpers.\n",
+      "createdAt": "2026-12-28T12:01:01Z",
+      "updatedAt": "2026-12-28T12:01:01Z",
       "closedAt": null,
       "comments": []
     }
